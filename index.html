@@ -85,7 +85,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 6px 8px;
+    padding: 3px 3px;
     border-radius: 12px;
     text-align: center;
     line-height: 1.1;
@@ -95,13 +95,13 @@
     background: var(--aqi-color, #888);
   }
   .aqi[hidden] { display: none; }
-  .aqi .aqi-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; opacity: 0.85; }
-  .aqi .aqi-value { display: block; font-size: 26px; font-weight: 700; }
+  .aqi .aqi-label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; opacity: 0.85; }
+  .aqi .aqi-value { display: block; font-size: 38px; line-height: 1.05; font-weight: 700; }
   .aqi .aqi-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .aqi .aqi-face { display: block; font-size: 24px; line-height: 1; }
-  body.theme-monochromatic .aqi { max-width: 110px; }
+  .aqi .aqi-face { display: block; font-size: 36px; line-height: 1; }
+  body.theme-monochromatic .aqi { max-width: 130px; }
   .aqi .aqi-face svg { width: 1em; height: 1em; display: inline-block; vertical-align: top; }
-  .aqi .aqi-level { display: block; font-size: 12px; font-weight: 600; }
+  .aqi .aqi-level { display: block; font-size: 13px; font-weight: 600; }
   .aqi.level-2, .aqi.level-3 { color: #16181d; }
   body.theme-monochromatic .aqi { background: #fff; color: #000; border: 2px solid #000; }
   body.theme-monochromatic .aqi.bad { background: #000; color: #fff; }
@@ -176,8 +176,9 @@
     .header h1 { font-size: 24px; }
     .header .temp { font-size: 42px; }
     .header .temp-block { gap: 8px; }
-    .aqi { padding: 4px 6px; min-width: 56px; }
-    .aqi .aqi-value { font-size: 22px; }
+    .aqi { padding: 2px 4px; min-width: 56px; }
+    .aqi .aqi-value { font-size: 30px; }
+    .aqi .aqi-face { font-size: 28px; }
     .graph-wrap { height: 240px; }
     .day-row .icon { font-size: 28px; }
   }
