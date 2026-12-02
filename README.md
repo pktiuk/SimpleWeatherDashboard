@@ -34,6 +34,6 @@ const DEFAULT_LOCATION_NAME = 'Warsaw';
 ## Data source
  
 Weather data comes from the
-[Open-Meteo Forecast API](https://open-meteo.com/en/docs) — free for
+[Open-Meteo Forecast API](https://open-meteo.com/en/docs) and [Air Quality API](https://open-meteo.com/en/docs/air-quality-api) — free for
 non-commercial use, no API key, and CORS-enabled, which is what makes it
 work directly from a static page.

@@ -77,6 +77,30 @@
   .header .temp-block { text-align: right; flex-shrink: 0; }
   .header .temp { font-size: 52px; font-weight: 600; line-height: 1; }
   .header .cond { font-size: 18px; color: var(--text-secondary); margin-top: 6px; }
+  .header .temp-block { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+  .header .temp-main { text-align: right; }
+  .aqi {
+    display: inline-block;
+    padding: 6px 8px;
+    border-radius: 12px;
+    text-align: center;
+    line-height: 1.1;
+    min-width: 64px;
+    max-width: 84px;
+    color: #fff;
+    background: var(--aqi-color, #888);
+  }
+  .aqi[hidden] { display: none; }
+  .aqi .aqi-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; opacity: 0.85; }
+  .aqi .aqi-value { display: block; font-size: 26px; font-weight: 700; }
+  .aqi .aqi-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .aqi .aqi-face { display: block; font-size: 24px; line-height: 1; }
+  body.theme-monochromatic .aqi { max-width: 110px; }
+  .aqi .aqi-face svg { width: 1em; height: 1em; display: inline-block; vertical-align: top; }
+  .aqi .aqi-level { display: block; font-size: 12px; font-weight: 600; }
+  .aqi.level-2, .aqi.level-3 { color: #16181d; }
+  body.theme-monochromatic .aqi { background: #fff; color: #000; border: 2px solid #000; }
+  body.theme-monochromatic .aqi.bad { background: #000; color: #fff; }
 
   .graph { grid-area: graph; }
   .graph h3 { margin: 0 0 16px; font-size: 20px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.03em; }
@@ -146,6 +170,9 @@
     .header .icon { font-size: 48px; }
     .header h1 { font-size: 24px; }
     .header .temp { font-size: 42px; }
+    .header .temp-block { gap: 8px; }
+    .aqi { padding: 4px 6px; min-width: 56px; }
+    .aqi .aqi-value { font-size: 22px; }
     .graph-wrap { height: 240px; }
     .day-row .icon { font-size: 28px; }
   }
@@ -162,8 +189,11 @@
       <p class="sub"><span class="time"></span></p>
     </div>
     <div class="temp-block">
-      <div class="temp">&ndash;&deg;C</div>
-      <div class="cond"></div>
+      <div class="temp-main">
+        <div class="temp">&ndash;&deg;C</div>
+        <div class="cond"></div>
+      </div>
+      <div class="aqi" hidden></div>
     </div>
   </div>
 
@@ -209,7 +239,8 @@
       chartAria: 'Chart of temperature and chance of rain for the next 24 hours, updated live from Open-Meteo',
       chartFallback: 'Loading live temperature and rain-chance data for the next 24 hours.',
       errorMsg: 'Couldn\u2019t load live weather data. Check your connection, or the ?city= / ?lat=&lon= value in the URL, and reload.',
-      unknown: 'Unknown'
+      unknown: 'Unknown',
+      aqiLevels: ['Good', 'Fair', 'Moderate', 'Poor', 'Very poor', 'Extremely poor']
     },
     pl: {
       loadingTitle: 'Wczytywanie\u2026',
@@ -218,7 +249,8 @@
       chartAria: 'Wykres temperatury i szansy opad\u00f3w na najbli\u017csze 24 godziny, aktualizowany na \u017cywo z Open-Meteo',
       chartFallback: 'Wczytywanie danych o temperaturze i szansie opad\u00f3w na najbli\u017csze 24 godziny.',
       errorMsg: 'Nie uda\u0142o si\u0119 wczyta\u0107 danych pogodowych na \u017cywo. Sprawd\u017a po\u0142\u0105czenie lub warto\u015b\u0107 ?city= / ?lat=&lon= w adresie URL i od\u015bwie\u017c stron\u0119.',
-      unknown: 'Nieznane'
+      unknown: 'Nieznane',
+      aqiLevels: ['Dobra', 'Umiarkowana', '\u015arednia', 'Z\u0142a', 'Bardzo z\u0142a', 'Skrajnie z\u0142a']
     }
   };
   const T = UI_TEXT[UI_LANG];
@@ -306,6 +338,25 @@
     'storm': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.3 12h9.9a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.4 1.1A3.4 3.4 0 0 0 6.3 12z"/><path fill="currentColor" stroke="none" d="M13.2 12.6l-3.4 5.6h3l-1.7 5 5-6.7h-3.2z"/></svg>'
   };
 
+  // Line-art faces for the monochromatic AQI tile, one per EAQI level (best -> worst).
+  // Same style as MONO_SVG: viewBox 24, currentColor, so they invert on the dark tile.
+  const FACE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/>';
+  const FACE_DOT_EYES = '<circle cx="8.6" cy="9.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9.8" r="1.1" fill="currentColor" stroke="none"/>';
+  const AQI_FACE_SVG = [
+    // 0 good: smile
+    FACE_OPEN + FACE_DOT_EYES + '<path d="M7.6 14.2q4.4 4.2 8.8 0"/></svg>',
+    // 1 fair: slight smile
+    FACE_OPEN + FACE_DOT_EYES + '<path d="M8.4 15.2q3.6 1.8 7.2 0"/></svg>',
+    // 2 moderate: neutral
+    FACE_OPEN + FACE_DOT_EYES + '<line x1="8.4" y1="15.6" x2="15.6" y2="15.6"/></svg>',
+    // 3 poor: face mask
+    FACE_OPEN + FACE_DOT_EYES + '<rect x="6.8" y="12.6" width="10.4" height="6" rx="2.2"/><line x1="6.8" y1="15.6" x2="17.2" y2="15.6"/></svg>',
+    // 4 very poor: squinting, frown
+    FACE_OPEN + '<path d="M7.4 8.4l3 1.4-3 1.4M16.6 8.4l-3 1.4 3 1.4"/><path d="M8 17q4-4 8 0"/></svg>',
+    // 5 extremely poor: X eyes, frown
+    FACE_OPEN + '<path d="M7 8.2l3 3M10 8.2l-3 3M14 8.2l3 3M17 8.2l-3 3"/><path d="M8 17q4-4 8 0"/></svg>'
+  ];
+
   function iconMarkup(code, isDay, isMono) {
     if (isMono) {
       const keys = MONO_ICON_KEYS[code] || ['cloud', 'cloud'];
@@ -317,8 +368,8 @@
 
   // Resolve the location to use, then kick off the forecast fetch.
   resolveLocation()
-    .then(loadForecast)
-    .then(renderDashboard)
+    .then(location => Promise.all([loadForecast(location), loadAirQuality(location)]))
+    .then(([data, aq]) => { renderDashboard(data); renderAirQuality(aq); })
     .catch(err => {
       console.error(err);
       document.querySelector('.dashboard').insertAdjacentHTML(
@@ -376,6 +427,36 @@
         data._locationName = location.name;
         return data;
       });
+  }
+
+  // Air quality is optional: any failure or missing value resolves to null (pill stays hidden).
+  function loadAirQuality(location) {
+    const params = new URLSearchParams({
+      latitude: location.lat,
+      longitude: location.lon,
+      current: 'european_aqi,pm2_5,pm10',
+      timezone: 'auto'
+    });
+    return fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${params}`)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => (data && data.current && data.current.european_aqi != null) ? data.current : null)
+      .catch(() => null);
+  }
+
+  // European AQI bands: 0-20, 20-40, 40-60, 60-80, 80-100, 100+
+  function renderAirQuality(cur) {
+    const el = document.querySelector('.aqi');
+    if (!cur) return;
+    const aqi = Math.round(cur.european_aqi);
+    const level = Math.min(5, Math.max(0, Math.ceil(aqi / 20) - 1));
+    const colors = ['#2e9e4f', '#8fcc4a', '#f2d338', '#f08a24', '#d8402e', '#8a1c3c'];
+    el.style.setProperty('--aqi-color', colors[level]);
+    el.className = 'aqi level-' + level + (level >= 3 ? ' bad' : '');
+    const face = THEME === 'monochromatic' ? `<span class="aqi-face">${AQI_FACE_SVG[level]}</span>` : '';
+    el.innerHTML = `<span class="aqi-label">AQI</span><span class="aqi-row">${face}<span class="aqi-value">${aqi}</span></span><span class="aqi-level">${T.aqiLevels[level]}</span>`;
+    const fmt = v => (v == null ? '\u2013' : Math.round(v * 10) / 10);
+    el.title = `PM2.5: ${fmt(cur.pm2_5)} \u00b5g/m\u00b3, PM10: ${fmt(cur.pm10)} \u00b5g/m\u00b3`;
+    el.hidden = false;
   }
 
   function renderDashboard(data) {
