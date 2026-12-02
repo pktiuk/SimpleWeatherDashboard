@@ -11,7 +11,7 @@ https://pktiuk.github.io/SimpleWeatherDashboard/
 
 ## Setting the location
  
-The dashboard defaults to Warsaw, Poland, but you can point it at any place
+The dashboard defaults to Warsaw, but you can point it at any place
 via URL parameters — no code edit needed:
  
 | Param  | Example                                            | Behavior                                         |
@@ -28,7 +28,7 @@ top of the `<script>` block:
 ```js
 const DEFAULT_LAT = 52.2297;
 const DEFAULT_LON = 21.0122;
-const DEFAULT_LOCATION_NAME = 'Warsaw, Poland';
+const DEFAULT_LOCATION_NAME = 'Warsaw';
 ```
 
 ## Data source

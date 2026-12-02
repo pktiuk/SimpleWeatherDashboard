@@ -188,7 +188,7 @@
   //   ?city=Tokyo
   const DEFAULT_LAT = 52.2297;
   const DEFAULT_LON = 21.0122;
-  const DEFAULT_LOCATION_NAME = 'Warsaw, Poland';
+  const DEFAULT_LOCATION_NAME = 'Warsaw';
 
   const urlParams = new URLSearchParams(window.location.search);
 
@@ -349,8 +349,7 @@
         .then(geo => {
           const hit = geo.results && geo.results[0];
           if (!hit) throw new Error(`No location found for "${cityParam}"`);
-          const label = [hit.name, hit.admin1, hit.country].filter(Boolean).join(', ');
-          return { lat: hit.latitude, lon: hit.longitude, name: label };
+          return { lat: hit.latitude, lon: hit.longitude, name: hit.name };
         });
     }
 
